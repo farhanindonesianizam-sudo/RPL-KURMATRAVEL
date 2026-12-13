@@ -6,8 +6,16 @@
   --admin-bg: #f5f6f4;
 }
 
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
 .admin-dashboard,
-.admin-dashboard * {
+.admin-dashboard *,
+.admin-login-page,
+.admin-login-page * {
   box-sizing: border-box;
 }
 
@@ -200,6 +208,50 @@
   min-width: 0;
   margin: 0 auto;
   padding: 30px clamp(20px, 3.5vw, 48px) 48px;
+}
+
+@media (min-width: 961px) {
+  .admin-dashboard {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .admin-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+    padding: 24px 16px;
+    overflow-y: auto;
+    box-shadow: 4px 0 18px rgba(20, 45, 34, 0.12);
+  }
+
+  .admin-sidebar-brand {
+    padding: 4px 8px;
+  }
+
+  .admin-sidebar nav {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .admin-sidebar nav button {
+    width: 100%;
+    padding: 10px 14px;
+    text-align: left;
+  }
+
+  .admin-logout {
+    margin-top: auto;
+    width: 100%;
+  }
 }
 
 .admin-header {
@@ -631,8 +683,8 @@
 .admin-list-contacts .admin-list-item,
 .admin-list-articles .admin-list-item,
 .admin-list-information .admin-list-item {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
   align-items: start;
   min-height: 0;
 }
@@ -641,7 +693,14 @@
 .admin-list-articles .admin-list-item > div:first-child,
 .admin-list-information .admin-list-item > div:first-child {
   min-width: 0;
-  padding-right: 10px;
+}
+
+.admin-list-contacts .admin-item-actions,
+.admin-list-articles .admin-item-actions,
+.admin-list-information .admin-item-actions {
+  justify-content: flex-start;
+  padding-top: 10px;
+  border-top: 1px solid #f0eee9;
 }
 
 .admin-list-image {

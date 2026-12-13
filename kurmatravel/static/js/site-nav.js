@@ -44,7 +44,7 @@
                     <img src="static/images/web_logo.png" alt="Kurma Travel">
                 </a>
                 <nav class="kt-primary-nav" aria-label="Menu utama">
-                    ${links.map(([href, label]) => `<a href="${href}"${href === currentPage ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
+                    ${links.map(([href, label]) => `<a href="${href}"${normalizePagePath(href) === currentPage ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
                 </nav>
                 <a class="kt-admin-link" href="/admin/login" aria-label="Login admin Kurma Travel">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0-4-4a4 4 0 0 0 4 4zm0 2c-3.86 0-7 2.76-7 6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1c0-3.24-3.14-6-7-6z"/></svg>
@@ -67,6 +67,10 @@
                 <a class="kt-drawer-whatsapp" href="https://wa.me/6281280803429?text=Halo%20Kurma%20Travel%2C%20saya%20mau%20konsultasi" target="_blank" rel="noopener noreferrer">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.1A8.5 8.5 0 1 1 20 11.5Z"/><path d="M8.5 8.5c.3 2.2 2.8 4.7 5 5l1.2-1.2 2 .8c-.2 1.4-1.2 2.3-2.7 2.2-3.5-.3-7.5-4.3-7.8-7.8-.1-1.5.8-2.5 2.2-2.7l.8 2z"/></svg>
                     <span>Konsultasi via WhatsApp</span>
+                </a>
+                <a class="kt-drawer-admin" href="/admin/login" aria-label="Login admin Kurma Travel">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0-4-4a4 4 0 0 0 4 4zm0 2c-3.86 0-7 2.76-7 6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1c0-3.24-3.14-6-7-6z"/></svg>
+                    <span>Login Admin</span>
                 </a>
             </div>
         </aside>`;

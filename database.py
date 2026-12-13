@@ -4,8 +4,8 @@ from datetime import datetime
 from pathlib import Path
 
 
-SECTIONS = {"packages", "gallery", "articles", "information", "staff", "contacts"}
-ARCHIVABLE_SECTIONS = {"packages", "gallery", "articles", "information", "staff"}
+SECTIONS = {"packages", "gallery", "articles", "information", "staff", "contacts", "bank_accounts"}
+ARCHIVABLE_SECTIONS = {"packages", "gallery", "articles", "information", "staff", "bank_accounts"}
 
 
 def connect(db_file):
@@ -15,7 +15,12 @@ def connect(db_file):
     return connection
 
 
-def initialize_database(db_file, json_file, default_content_factory):
+def initialize_database(
+    db_file,
+    json_file,
+    default_content_factory,
+    initial_section_defaults=None,
+):
     db_file = Path(db_file)
     json_file = Path(json_file)
     db_file.parent.mkdir(parents=True, exist_ok=True)
@@ -38,6 +43,11 @@ def initialize_database(db_file, json_file, default_content_factory):
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS app_migrations (
+            name TEXT PRIMARY KEY,
+            applied_at TEXT NOT NULL
+        );
         """
     )
     columns = {
@@ -58,6 +68,55 @@ def initialize_database(db_file, json_file, default_content_factory):
     elif not has_items and not has_theme:
         migrate_content(connection, default_content_factory())
 
+    for section, items in (initial_section_defaults or {}).items():
+        if not isinstance(items, list) or not items:
+            continue
+        migration_name = f"seed_initial_{section}_v2"
+        migration = connection.execute(
+            "SELECT 1 FROM app_migrations WHERE name = ?",
+            (migration_name,),
+        ).fetchone()
+        if migration:
+            continue
+
+        has_active_section_items = connection.execute(
+            """
+            SELECT 1 FROM content_items
+            WHERE section = ? AND deleted_at IS NULL
+            LIMIT 1
+            """,
+            (section,),
+        ).fetchone()
+        if not has_active_section_items:
+            for position, item in enumerate(items):
+                if not isinstance(item, dict) or not item.get("id"):
+                    continue
+                connection.execute(
+                    """
+                    INSERT INTO content_items
+                    (section, id, position, payload, hidden, deleted_at)
+                    VALUES (?, ?, ?, ?, ?, NULL)
+                    ON CONFLICT(section, id) DO UPDATE SET
+                        position = excluded.position,
+                        payload = excluded.payload,
+                        hidden = excluded.hidden,
+                        deleted_at = NULL,
+                        archived_by = NULL
+                    """,
+                    (
+                        section,
+                        item["id"],
+                        position,
+                        json.dumps(item, ensure_ascii=False),
+                        1 if item.get("hidden") else 0,
+                    ),
+                )
+        connection.execute(
+            "INSERT INTO app_migrations (name, applied_at) VALUES (?, ?)",
+            (migration_name, datetime.now().isoformat(timespec="seconds")),
+        )
+
+    connection.commit()
     connection.close()
     return db_file
 
@@ -139,7 +198,7 @@ def load_content(db_file, default_theme, include_archived=False, include_hidden=
         archived_rows = connection.execute(
             """
             SELECT section, payload, deleted_at, archived_by FROM content_items
-            WHERE deleted_at IS NOT NULL AND section IN (?, ?, ?, ?, ?)
+            WHERE deleted_at IS NOT NULL AND section IN (?, ?, ?, ?, ?, ?)
             ORDER BY deleted_at DESC
             """,
             tuple(sorted(ARCHIVABLE_SECTIONS)),
@@ -174,7 +233,7 @@ def replace_content(db_file, content, default_theme):
     existing_archives = connection.execute(
         """
         SELECT section, id, payload, deleted_at, archived_by FROM content_items
-        WHERE deleted_at IS NOT NULL AND section IN (?, ?, ?, ?, ?)
+        WHERE deleted_at IS NOT NULL AND section IN (?, ?, ?, ?, ?, ?)
         """,
         tuple(sorted(ARCHIVABLE_SECTIONS)),
     ).fetchall()

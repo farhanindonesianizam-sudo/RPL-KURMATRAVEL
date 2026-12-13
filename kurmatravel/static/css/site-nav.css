@@ -16,13 +16,13 @@
 }
 
 .kt-nav-inner {
-    width: min(1220px, 90%);
-    min-height: 98px;
+    width: min(1360px, calc(100% - 40px));
+    min-height: 92px;
     margin-inline: auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 18px;
+    gap: 12px;
 }
 
 .kt-brand {
@@ -34,7 +34,7 @@
 
 .kt-brand img {
     display: block;
-    width: clamp(180px, 23vw, 255px);
+    width: clamp(150px, 18vw, 220px);
     height: auto;
     object-fit: contain;
 }
@@ -49,24 +49,27 @@
     flex: 1;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 0;
+    min-width: 0;
+    flex-wrap: nowrap;
 }
 
 .kt-primary-nav a {
     position: relative;
-    padding: 12px 14px;
+    padding: 10px 8px;
     color: #172033;
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 600;
+    letter-spacing: -0.01em;
     text-decoration: none;
     white-space: nowrap;
 }
 
 .kt-primary-nav a::after {
     position: absolute;
-    right: 12px;
+    right: 8px;
     bottom: 4px;
-    left: 12px;
+    left: 8px;
     height: 2px;
     border-radius: 99px;
     background: #ff6900;
@@ -90,23 +93,30 @@
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-    gap: 9px;
-    min-height: 52px;
-    padding: 12px 22px;
+    gap: 8px;
+    min-height: 48px;
+    padding: 10px 16px;
     border-radius: 999px;
     background: linear-gradient(135deg, #ff6900, #d94a00);
     box-shadow: 0 10px 18px rgba(255, 105, 0, 0.22);
     color: #fff;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .kt-admin-link svg {
     width: 18px;
     height: 18px;
     fill: currentColor;
+    flex: 0 0 18px;
+}
+
+.kt-admin-link:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 13px 22px rgba(255, 105, 0, 0.28);
 }
 
 .kt-nav-toggle {
@@ -316,13 +326,30 @@
     text-decoration: none;
 }
 
-.kt-drawer-whatsapp svg {
+.kt-drawer-whatsapp svg,
+.kt-drawer-admin svg {
     width: 20px;
     height: 20px;
     fill: currentColor;
 }
 
-@media (max-width: 1023px) {
+.kt-drawer-admin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 48px;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #ff6900, #d94a00);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media (max-width: 1199px) {
     .kt-nav-inner {
         display: grid;
         grid-template-columns: 44px minmax(0, 1fr) auto;
@@ -333,7 +360,8 @@
     }
 
     .kt-brand--desktop,
-    .kt-primary-nav {
+    .kt-primary-nav,
+    .kt-site-header .kt-admin-link {
         display: none;
     }
 
@@ -375,8 +403,8 @@
     }
 
     .kt-brand--mobile img {
-        width: 62px;
-        height: 62px;
+        width: 88px;
+        height: auto;
     }
 
     .kt-admin-link {
@@ -388,7 +416,7 @@
     }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
     .kt-nav-backdrop,
     .kt-nav-drawer {
         display: none;
@@ -398,7 +426,8 @@
 @media (prefers-reduced-motion: reduce) {
     .kt-nav-toggle span,
     .kt-nav-backdrop,
-    .kt-nav-drawer {
+    .kt-nav-drawer,
+    .kt-admin-link {
         transition-duration: 0.01ms;
     }
 }

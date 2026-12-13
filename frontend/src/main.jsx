@@ -1506,7 +1506,6 @@ function AdminLogin() {
 
 const contentLabels = {
   packages: "Paket",
-  gallery: "Galeri",
   articles: "Artikel",
   information: "Informasi",
   staff: "Staf",

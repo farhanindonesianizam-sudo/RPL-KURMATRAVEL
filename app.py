@@ -241,10 +241,7 @@ def legacy_content():
             ],
         },
     ]
-    gallery = [
-        {"id": f"legacy-gallery-{i}", "title": f"Dokumentasi perjalanan Kurma Travel {i}", "image": f"/static/images/gallery/gallery{i}.jpg"}
-        for i in range(1, 225)
-    ]
+    gallery = []
     return {
         "packages": packages,
         "gallery": gallery,
