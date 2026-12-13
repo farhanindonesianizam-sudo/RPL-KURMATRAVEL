@@ -2,6 +2,16 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import "./admin.css";
+import { apiFetch } from "./supabaseApi.js";
+
+const originalFetch = window.fetch.bind(window);
+window.fetch = (input, init) => {
+  const url = typeof input === "string" ? input : input?.url || "";
+  if (url.startsWith("/api/")) {
+    return apiFetch(input, init);
+  }
+  return originalFetch(input, init);
+};
 
 const PUBLIC_CONTENT_CACHE_KEY = "kurma-travel:public-content:v1";
 const PAGE_CACHE_PREFIX = "kurma-travel:page:v1:";
