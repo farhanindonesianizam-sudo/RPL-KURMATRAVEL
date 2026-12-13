@@ -371,7 +371,8 @@ export async function apiFetch(input, init = {}) {
   try {
     if (url.startsWith("/api/page")) {
       const parsed = new URL(url, window.location.origin);
-      const name = parsed.searchParams.get("name") || "index.html";
+      const pathPart = parsed.pathname.replace(/^\/api\/page\/?/, "");
+      const name = parsed.searchParams.get("name") || decodeURIComponent(pathPart) || "index.html";
       const html = await fetchLegacyPageHtml(name);
       return jsonResponse({ html });
     }
