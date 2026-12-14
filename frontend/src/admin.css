@@ -1321,4 +1321,114 @@ body {
 a.back {
   display: table !important;
   margin: 24px auto 0 auto !important;
+  position: relative !important;
+  z-index: 10 !important;
+  cursor: pointer !important;
+}
+
+.content .rich-content ul,
+.content ul:not([class]) {
+  list-style: none !important;
+  padding-left: 0 !important;
+  margin: 16px 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.content .rich-content ul li,
+.content ul:not([class]) li {
+  position: relative;
+  padding: 14px 16px 14px 46px;
+  background: #fffaf4;
+  border: 1px solid #f2e2d2;
+  border-radius: 12px;
+  line-height: 1.6;
+  color: #2f3b35;
+}
+
+.content .rich-content ul li::before,
+.content ul:not([class]) li::before {
+  content: "✓";
+  position: absolute;
+  left: 14px;
+  top: 15px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ff6b00;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.content .rich-content p,
+.content > p:not([class]) {
+  background: #fff7ef;
+  border-left: 4px solid #ff6b00;
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin: 14px 0;
+  line-height: 1.75;
+  color: #2f3b35;
+}
+
+.content .rich-content p.plain-paragraph,
+.content > p.plain-paragraph {
+  background: transparent !important;
+  border-left: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 12px 0 !important;
+  text-align: justify;
+  text-indent: 2em;
+  line-height: 1.8;
+  color: #2f3b35;
+}
+
+.content .rich-content h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #173528;
+  margin: 22px 0 12px;
+  padding-left: 12px;
+  border-left: 4px solid #ff6b00;
+}
+
+.content .rich-content h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #bd5416;
+  margin: 16px 0 8px;
+  padding-left: 10px;
+  border-left: 3px solid #f18b3c;
+}
+
+.admin-content-block select {
+  padding: 8px 12px;
+  border: 1px solid #d9d0c5;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #173528;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-content-block select:focus {
+  border-color: #e87824;
+  box-shadow: 0 0 0 3px rgba(232, 120, 36, 0.15);
+}
+
+.admin-block-head select {
+  width: auto;
+  min-width: 150px;
 }

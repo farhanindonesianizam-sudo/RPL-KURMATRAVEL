@@ -320,10 +320,10 @@ function escapeHtml(text) {
     .replace(/"/g, "&quot;");
 }
 
-function formatRichContentHtml(raw) {
+export function formatRichContentHtml(raw) {
   let text = String(raw || "").trim();
   if (!text) return "";
-  if (/<(h[1-6]|ul|ol|li|div|section|table)\b/i.test(text)) {
+  if (/<(h[1-6]|ul|ol|li|div|section|table)\b/i.test(text) || /<p\s+class=/i.test(text)) {
     return text;
   }
   // Jika hanya dibungkus <p> atau <blockquote> tunggal, ekstrak teksnya agar tetap dirapikan
@@ -413,7 +413,7 @@ export async function fetchLegacyPageHtml(page) {
       if (contentCard) {
         const backHref = section === "information" ? "/" : "/artikel";
         const backLabel = section === "information" ? "⬅ Kembali ke Beranda" : "⬅ Kembali ke Artikel";
-        contentCard.innerHTML = `${formatRichContentHtml(match.description)}<div style="border-top:1px solid #ece3d8;margin-top:28px;padding-top:24px;text-align:center;width:100%;display:block;"><a href="${backHref}" class="back" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0 auto;padding:12px 26px;border-radius:999px;background:linear-gradient(135deg,#ff7a18,#e85d04);color:#ffffff;font-weight:700;text-decoration:none;box-shadow:0 8px 20px rgba(232,93,4,0.28);position:relative;z-index:10;cursor:pointer;">${backLabel}</a></div>`;
+        contentCard.innerHTML = `<div class="rich-content">${formatRichContentHtml(match.description)}</div><div style="border-top:1px solid #ece3d8;margin-top:28px;padding-top:24px;text-align:center;width:100%;display:block;"><a href="${backHref}" class="back" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0 auto;padding:12px 26px;border-radius:999px;background:linear-gradient(135deg,#ff7a18,#e85d04);color:#ffffff;font-weight:700;text-decoration:none;box-shadow:0 8px 20px rgba(232,93,4,0.28);position:relative;z-index:10;cursor:pointer;">${backLabel}</a></div>`;
       }
       return doc.documentElement.outerHTML;
     }

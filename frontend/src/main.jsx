@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import "./admin.css";
-import { apiFetch } from "./supabaseApi.js";
+import { apiFetch, formatRichContentHtml } from "./supabaseApi.js";
 
 const originalFetch = window.fetch.bind(window);
 window.fetch = (input, init) => {
@@ -2285,7 +2285,11 @@ function descriptionToBlocks(description) {
     if (tag === "h2" || tag === "h3") {
       blocks.push({ type: "heading", level: tag, text: element.textContent.trim() });
     } else if (tag === "p") {
-      blocks.push({ type: "paragraph", text: element.textContent.trim() });
+      blocks.push({
+        type: "paragraph",
+        style: element.classList.contains("plain-paragraph") ? "plain" : "card",
+        text: element.textContent.trim(),
+      });
     } else if (tag === "ul" || tag === "ol") {
       blocks.push({
         type: "list",
@@ -2329,7 +2333,13 @@ function blocksToHtml(blocks) {
       }).join("");
       return `<${tag}${className}>${items}</${tag}>`;
     }
-    return block.text ? `<p>${escapeHtml(block.text)}</p>` : "";
+    const pClass = block.style === "plain" ? ' class="plain-paragraph"' : "";
+    return String(block.text || "")
+      .split(/\r?\n\s*\r?\n+/)
+      .map((para) => para.trim())
+      .filter(Boolean)
+      .map((para) => `<p${pClass}>${escapeHtml(para).replace(/\r?\n/g, "<br>")}</p>`)
+      .join("\n");
   }).join("\n");
 }
 
@@ -2402,6 +2412,30 @@ function ThemeEditor({ theme, onSave }) {
           </label>
         ))}
       </div>
+      {(section === "articles" || section === "information") && (
+        <div
+          className="admin-full-field"
+          style={{
+            marginTop: "20px",
+            border: "1px solid #e6ddd2",
+            borderRadius: "14px",
+            padding: "18px",
+            background: "#ffffff",
+          }}
+        >
+          <div style={{ fontWeight: 700, color: "#173528", marginBottom: "12px", fontSize: "14px" }}>
+            Live Preview Tampilan
+          </div>
+          <div className="content" style={{ padding: 0, boxShadow: "none", background: "transparent" }}>
+            <div
+              className="rich-content"
+              dangerouslySetInnerHTML={{
+                __html: formatRichContentHtml(blocksToHtml(contentBlocks)),
+              }}
+            />
+          </div>
+        </div>
+      )}
       <div className="admin-editor-actions">
         <button className="admin-primary-button" type="submit">Simpan Warna</button>
       </div>
@@ -2431,7 +2465,7 @@ function ContentEditor({ section, item, onSave, onCancel, onUpload }) {
     section === "articles" || section === "information"
       ? (isEquipmentInformation
         ? getEquipmentTextBlocks(item)
-        : descriptionToBlocks(item.description))
+        : descriptionToBlocks(formatRichContentHtml(item.description)))
       : []
   );
   const [equipmentImages, setEquipmentImages] = useState(
@@ -2446,6 +2480,30 @@ function ContentEditor({ section, item, onSave, onCancel, onUpload }) {
       ? item.equipment_features.map((feature) => ({ ...feature }))
       : []
   );
+
+  useEffect(() => {
+    if ((section !== "articles" && section !== "information") || item.description || !item.url || isEquipmentInformation) {
+      return;
+    }
+    const slug = String(item.url || "").trim().replace(/^\/+|\/+$/g, "").replace(/\.html$/i, "");
+    if (!slug) return;
+    let active = true;
+    fetch(`/legacy-pages/${encodeURIComponent(slug)}.html`)
+      .then((res) => (res.ok ? res.text() : ""))
+      .then((htmlText) => {
+        if (!active || !htmlText || htmlText.includes('<div id="root"></div>')) return;
+        const doc = new DOMParser().parseFromString(htmlText, "text/html");
+        const contentEl = doc.querySelector(".content");
+        if (!contentEl) return;
+        contentEl.querySelectorAll(".back, .cms-detail-back").forEach((el) => el.remove());
+        const extracted = contentEl.innerHTML.trim();
+        if (extracted) {
+          setContentBlocks(descriptionToBlocks(extracted));
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [section, item.description, item.url, isEquipmentInformation]);
   function update(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
   }
@@ -2528,7 +2586,26 @@ function ContentEditor({ section, item, onSave, onCancel, onUpload }) {
                 {contentBlocks.map((block, index) => (
                   <div className="admin-content-block" key={`${block.type}-${index}`}>
                     <div className="admin-block-head">
-                      <span>{block.type === "heading" ? "Judul Bagian" : block.type === "list" ? "Daftar Poin" : "Paragraf"}</span>
+                      <select
+                        value={block.type}
+                        onChange={(event) => {
+                          const nextType = event.target.value;
+                          const rawText = block.type === "list"
+                            ? (block.items || []).join("\n")
+                            : (block.text || "");
+                          if (nextType === "heading") {
+                            updateBlock(index, { type: "heading", level: block.level || "h2", text: rawText.replace(/\n+/g, " ") });
+                          } else if (nextType === "list") {
+                            updateBlock(index, { type: "list", ordered: false, className: "", items: rawText ? rawText.split("\n") : [""] });
+                          } else {
+                            updateBlock(index, { type: "paragraph", style: block.style || "card", text: rawText });
+                          }
+                        }}
+                      >
+                        <option value="paragraph">Paragraf</option>
+                        <option value="heading">Judul Bagian</option>
+                        <option value="list">Daftar Poin</option>
+                      </select>
                       <div className="admin-block-head-actions">
                         <button
                           type="button"
@@ -2565,7 +2642,13 @@ function ContentEditor({ section, item, onSave, onCancel, onUpload }) {
                       </>
                     )}
                     {block.type === "paragraph" && (
-                      <textarea rows="4" value={block.text} onChange={(event) => updateBlock(index, { text: event.target.value })} placeholder="Tulis isi paragraf..." />
+                      <>
+                        <select value={block.style || "card"} onChange={(event) => updateBlock(index, { style: event.target.value })}>
+                          <option value="card">Kotak Oranye</option>
+                          <option value="plain">Paragraf Biasa (Rata Kanan-Kiri & Menjorok)</option>
+                        </select>
+                        <textarea rows="4" value={block.text} onChange={(event) => updateBlock(index, { text: event.target.value })} placeholder="Tulis isi paragraf..." />
+                      </>
                     )}
                     {block.type === "list" && (
                       <textarea
@@ -2770,6 +2853,30 @@ function ContentEditor({ section, item, onSave, onCancel, onUpload }) {
           </>
         )}
       </div>
+      {(section === "articles" || section === "information") && (
+        <div
+          className="admin-full-field"
+          style={{
+            marginTop: "20px",
+            border: "1px solid #e6ddd2",
+            borderRadius: "14px",
+            padding: "18px",
+            background: "#ffffff",
+          }}
+        >
+          <div style={{ fontWeight: 700, color: "#173528", marginBottom: "12px", fontSize: "14px" }}>
+            Live Preview Tampilan
+          </div>
+          <div className="content" style={{ padding: 0, boxShadow: "none", background: "transparent" }}>
+            <div
+              className="rich-content"
+              dangerouslySetInnerHTML={{
+                __html: formatRichContentHtml(blocksToHtml(contentBlocks)),
+              }}
+            />
+          </div>
+        </div>
+      )}
       <div className="admin-editor-actions">
         <button type="button" className="admin-secondary-button" onClick={onCancel}>Batal</button>
         <button type="submit" className="admin-primary-button">Simpan</button>
