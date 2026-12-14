@@ -119,6 +119,70 @@ function LegacyPage() {
   }, [location.pathname]);
 
   useEffect(() => {
+    const pathName = location.pathname.replace(/\/+$/, "") || "/";
+    if (pathName !== "/paket" && pathName !== "/paket.html") return;
+    const timer = window.setTimeout(() => {
+      const firstCard = window.document.querySelector(".package-card, .paket-card, .card");
+      const grid = window.document.querySelector(".packages-grid, .paket-grid, #packageList, .content .grid, main .grid") || firstCard?.parentElement;
+      if (!grid || grid.parentElement?.querySelector(".kt-paket-toolbar")) return;
+      const cards = Array.from(grid.children);
+      if (cards.length === 0) return;
+      cards.forEach((card, idx) => {
+        if (!card.dataset.origIndex) card.dataset.origIndex = String(idx);
+      });
+
+      const toolbar = window.document.createElement("div");
+      toolbar.className = "kt-paket-toolbar";
+      toolbar.style.cssText = "display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:0 0 24px 0;padding:14px 18px;background:#fffaf4;border:1px solid #f2e2d2;border-radius:14px;";
+
+      const months = ["Semua Bulan", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember", "Ramadhan"];
+      const monthSelect = window.document.createElement("select");
+      monthSelect.style.cssText = "padding:8px 14px;border:1px solid #d9d0c5;border-radius:10px;background:#fff;color:#173528;font-weight:600;font-size:14px;cursor:pointer;";
+      months.forEach((m) => {
+        const opt = window.document.createElement("option");
+        opt.value = m === "Semua Bulan" ? "" : m.toLowerCase();
+        opt.textContent = m;
+        monthSelect.appendChild(opt);
+      });
+
+      const sortSelect = window.document.createElement("select");
+      sortSelect.style.cssText = "padding:8px 14px;border:1px solid #d9d0c5;border-radius:10px;background:#fff;color:#173528;font-weight:600;font-size:14px;cursor:pointer;";
+      [
+        { value: "newest", label: "Urutkan: Terbaru" },
+        { value: "oldest", label: "Urutkan: Terlama" },
+      ].forEach((s) => {
+        const opt = window.document.createElement("option");
+        opt.value = s.value;
+        opt.textContent = s.label;
+        sortSelect.appendChild(opt);
+      });
+
+      const applyFilterAndSort = () => {
+        const selectedMonth = monthSelect.value;
+        const sortOrder = sortSelect.value;
+        const currentCards = Array.from(grid.children);
+        currentCards.sort((a, b) => {
+          const ia = Number(a.dataset.origIndex || 0);
+          const ib = Number(b.dataset.origIndex || 0);
+          return sortOrder === "oldest" ? ib - ia : ia - ib;
+        });
+        currentCards.forEach((card) => {
+          const text = (card.textContent || "").toLowerCase();
+          card.style.display = !selectedMonth || text.includes(selectedMonth) ? "" : "none";
+          grid.appendChild(card);
+        });
+      };
+
+      monthSelect.addEventListener("change", applyFilterAndSort);
+      sortSelect.addEventListener("change", applyFilterAndSort);
+      toolbar.appendChild(monthSelect);
+      toolbar.appendChild(sortSelect);
+      grid.parentElement.insertBefore(toolbar, grid);
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [location.pathname, html, isHydrating]);
+
+  useEffect(() => {
     let active = true;
     const pathName = location.pathname.replace(/\/+$/, "") || "/";
     const page = pageMap[pathName] || `${pathName.replace(/^\/+/, "") || "index"}.html`;
