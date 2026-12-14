@@ -30,6 +30,10 @@ document.addEventListener(
     removeLocalCache(PUBLIC_CONTENT_CACHE_KEY);
     removeLocalCache(`${PAGE_CACHE_PREFIX}artikel.html`);
     removeLocalCache(`${PAGE_CACHE_PREFIX}index.html`);
+    if (window.history.length > 1 && document.referrer && document.referrer.startsWith(window.location.origin)) {
+      window.history.back();
+      return;
+    }
     window.location.assign(target.replace(/\.html$/i, "") || "/");
   },
   true
