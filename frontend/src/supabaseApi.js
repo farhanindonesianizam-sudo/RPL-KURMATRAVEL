@@ -315,7 +315,10 @@ export async function uploadFile(file) {
 export async function fetchLegacyPageHtml(page) {
   const res = await fetch(`/legacy-pages/${encodeURIComponent(page)}`);
   if (res.ok) {
-    return await res.text();
+    const text = await res.text();
+    if (!text.includes('<div id="root"></div>')) {
+      return text;
+    }
   }
 
   // Fallback untuk artikel/informasi dinamis dari Supabase
