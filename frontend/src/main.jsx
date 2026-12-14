@@ -16,7 +16,7 @@ window.fetch = (input, init) => {
 document.addEventListener(
   "click",
   (event) => {
-    const link = event.target?.closest?.("a.back");
+    const link = event.target?.closest?.("a.back, .back a");
     if (!link) return;
     const href = link.getAttribute("href");
     if (!href) return;
