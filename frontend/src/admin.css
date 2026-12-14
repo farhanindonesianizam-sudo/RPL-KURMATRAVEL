@@ -1316,3 +1316,9 @@ body {
     transition: none;
   }
 }
+
+.content a.back,
+a.back {
+  display: table !important;
+  margin: 24px auto 0 auto !important;
+}
