@@ -13,6 +13,25 @@ window.fetch = (input, init) => {
   return originalFetch(input, init);
 };
 
+document.addEventListener(
+  "click",
+  (event) => {
+    const link = event.target?.closest?.("a.back");
+    if (!link) return;
+    const href = link.getAttribute("href");
+    if (!href) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const target = href.startsWith("http")
+      ? new URL(href).pathname
+      : href.startsWith("/")
+        ? href
+        : `/${href}`;
+    window.location.assign(target.replace(/\.html$/i, "") || "/");
+  },
+  true
+);
+
 const PUBLIC_CONTENT_CACHE_KEY = "kurma-travel:public-content:v1";
 const PAGE_CACHE_PREFIX = "kurma-travel:page:v1:";
 const ARCHIVABLE_SECTIONS = new Set(["packages", "gallery", "articles", "information", "staff"]);
