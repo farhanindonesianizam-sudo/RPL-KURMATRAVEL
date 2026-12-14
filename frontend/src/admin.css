@@ -1322,7 +1322,8 @@ a.back {
   display: table !important;
   margin: 24px auto 0 auto !important;
   position: relative !important;
-  z-index: 10 !important;
+  z-index: 9999 !important;
+  pointer-events: auto !important;
   cursor: pointer !important;
 }
 
