@@ -312,6 +312,75 @@ export async function uploadFile(file) {
   return { url: data.publicUrl };
 }
 
+function escapeHtml(text) {
+  return String(text || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatRichContentHtml(raw) {
+  let text = String(raw || "").trim();
+  if (!text) return "";
+  if (/<(h[1-6]|ul|ol|li|div|section|table)\b/i.test(text)) {
+    return text;
+  }
+  // Jika hanya dibungkus <p> atau <blockquote> tunggal, ekstrak teksnya agar tetap dirapikan
+  if (/<(p|blockquote)\b/i.test(text)) {
+    const doc = new DOMParser().parseFromString(text, "text/html");
+    text = (doc.body.textContent || "").trim();
+  }
+
+  // Pisahkan berdasarkan baris kosong atau pola poin bernomor (1. , 2. , dst.)
+  const normalized = text
+    .replace(/\r\n/g, "\n")
+    .replace(/(?:^|\s)(\d+\.\s+[A-Z][^.\n]{2,60}?)(?=\s+-\s+|\s+[A-Z])/g, "\n\n$1\n")
+    .replace(/\s+-\s+/g, "\n- ");
+
+  const blocks = normalized
+    .split(/\n{2,}/)
+    .map((b) => b.trim())
+    .filter(Boolean);
+
+  return blocks
+    .map((block) => {
+      const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+      const htmlParts = [];
+      let listItems = [];
+
+      const flushList = () => {
+        if (listItems.length > 0) {
+          htmlParts.push(`<ul>${listItems.map((li) => `<li>${escapeHtml(li)}</li>`).join("")}</ul>`);
+          listItems = [];
+        }
+      };
+
+      for (const line of lines) {
+        if (/^\d+\.\s+/.test(line) && line.length <= 90) {
+          flushList();
+          htmlParts.push(`<h2>${escapeHtml(line)}</h2>`);
+        } else if (line.startsWith("- ")) {
+          listItems.push(line.slice(2).trim());
+        } else {
+          flushList();
+          if (line.length > 280 && !line.includes("\n")) {
+            const sentences = line.match(/[^.!?]+[.!?]+(?:\s+|$)/g) || [line];
+            for (let i = 0; i < sentences.length; i += 3) {
+              const chunk = sentences.slice(i, i + 3).join("").trim();
+              if (chunk) htmlParts.push(`<p>${escapeHtml(chunk)}</p>`);
+            }
+          } else {
+            htmlParts.push(`<p>${escapeHtml(line)}</p>`);
+          }
+        }
+      }
+      flushList();
+      return htmlParts.join("");
+    })
+    .join("");
+}
+
 export async function fetchLegacyPageHtml(page) {
   const res = await fetch(`/legacy-pages/${encodeURIComponent(page)}`);
   if (res.ok) {
@@ -325,8 +394,8 @@ export async function fetchLegacyPageHtml(page) {
   const routeKey = `/${page.replace(/\.html$/i, "").replace(/^\/+/, "")}`;
   const content = await fetchContent();
   for (const [section, template] of [
-    ["articles", "artikel-tips.html"],
-    ["information", "tentang.html"],
+    ["articles", "artikel-haji.html"],
+    ["information", "artikel-haji.html"],
   ]) {
     const match = (content[section] || []).find((item) => {
       const itemUrl = `/${String(item.url || "").replace(/^\/+|\/+$/g, "").replace(/\.html$/i, "")}`;
@@ -342,7 +411,8 @@ export async function fetchLegacyPageHtml(page) {
       if (heroH1 && match.title) heroH1.textContent = match.title;
       const contentCard = doc.querySelector(".content");
       if (contentCard) {
-        contentCard.innerHTML = `${match.description || ""}<a href="/artikel" class="back">⬅ Kembali ke Artikel</a>`;
+        const backHref = section === "information" ? "/" : "/artikel";
+        contentCard.innerHTML = `${formatRichContentHtml(match.description)}<a href="${backHref}" class="back">⬅ Kembali</a>`;
       }
       return doc.documentElement.outerHTML;
     }
