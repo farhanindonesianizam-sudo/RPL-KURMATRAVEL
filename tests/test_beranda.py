@@ -15,3 +15,6 @@ class TestBeranda(BaseAppTestCase):
         data = response.get_json()
         for key in ("packages", "gallery", "articles", "information", "staff", "contacts", "theme"):
             self.assertIn(key, data)
+
+    def test_simulasi_gagal(self):
+        self.fail('Simulasi unit test gagal')
