@@ -32,3 +32,20 @@ jobs:
           ADMIN_PASSWORD: "admin123"
         run: |
           python -m unittest tests/test_beranda.py tests/test_paket.py tests/test_galeri.py tests/test_kontak.py tests/test_staf.py -v
+
+  deploy:
+    needs: test
+    if: success() && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Deploy (Render)
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "Semua unit test lolos. Set secret RENDER_DEPLOY_HOOK_URL di GitHub untuk auto-deploy ke Render."
+          else
+            curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+            echo "Deploy berhasil dipicu ke Render."
+          fi
